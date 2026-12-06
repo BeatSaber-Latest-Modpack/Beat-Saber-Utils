@@ -19,7 +19,7 @@ namespace BS_Utils.Gameplay.HarmonyPatches
     class ScoreSubmissionInsurance1
     {
         private static readonly FieldAccessor<GameplayCoreSceneSetupData, PracticeSettings>.Accessor PracticeSettingsAccessor = FieldAccessor<GameplayCoreSceneSetupData, PracticeSettings>.GetAccessor("practiceSettings");
-        private static readonly FieldAccessor<LevelCompletionResults, int>.Accessor MultipliedScoreAccessor = FieldAccessor<LevelCompletionResults, int>.GetAccessor("multipliedScore");
+        private static readonly FieldAccessor<LevelCompletionResults, LevelScore>.Accessor ScoreAccessor = FieldAccessor<LevelCompletionResults, LevelScore>.GetAccessor("score");
         static void Postfix(ref LevelCompletionResults __result, LevelCompletionResults.LevelEndStateType levelEndStateType)
         {
             if ((ScoreSubmission.WasDisabled || ScoreSubmission.disabled || ScoreSubmission.prolongedDisable) && levelEndStateType == LevelCompletionResults.LevelEndStateType.Cleared && Plugin.scenesTransitionSetupData != null)
@@ -31,7 +31,8 @@ namespace BS_Utils.Gameplay.HarmonyPatches
                 }
 
                 Plugin.scenesTransitionSetupData = null;
-                MultipliedScoreAccessor(ref __result) = -__result.multipliedScore;
+                var score = __result.score;
+                ScoreAccessor(ref __result) = new LevelScore(-score.multiplied, score.modified, score.maxMultiplied, score.maxModified);
             }
         }
     }
